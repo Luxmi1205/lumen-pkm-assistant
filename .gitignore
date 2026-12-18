@@ -1,0 +1,19 @@
+# Personal documents
+data/
+storage/
+
+# Credentials
+.streamlit/secrets.toml
+.env
+.env.*
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# macOS
+.DS_Store
+
+# Temporary files
+*.tmp
