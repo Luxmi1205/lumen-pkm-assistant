@@ -191,8 +191,16 @@ history = st.session_state.setdefault("history", [])
 
 def load_samples():
     with st.spinner("Shelving the sample books..."):
-        for path in sorted(Path("data/documents").iterdir()):
-            kb.add(path.name, path.read_bytes())
+        folder = Path("data/documents")
+
+        if not folder.exists():
+            st.warning("No sample documents available. Please upload your own documents.")
+            return
+
+        for path in sorted(folder.iterdir()):
+            if path.is_file():
+                kb.add(path.name, path.read_bytes())
+
     st.rerun()
 
 with st.sidebar:
@@ -220,8 +228,8 @@ with st.sidebar:
             kb.delete(name)
             st.rerun()
     with st.expander("⚙️ Tuning (advanced)"):
-        mode = st.selectbox("Search style", ["rerank", "hybrid", "dense", "bm25"],
-                            help="rerank = meaning + keywords, then a smart second look")
+        mode = st.selectbox("Search style", ["hybrid", "rerank", "dense", "bm25"],
+                            help="hybrid = combines semantic and keyword search")
         k = st.slider("Passages to read", 1, 10, 5)
         min_sim = st.slider("Pickiness", 0.0, 0.6, 0.15,
                             help="Higher = Lumen admits 'I don't know' more often")
@@ -262,7 +270,7 @@ with m2:
 
 with m3:
     st.metric("💬 Questions Asked", len(history) // 2)
-
+    
 st.markdown("---")
 
 if not counts:
